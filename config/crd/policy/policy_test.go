@@ -1,9 +1,12 @@
+//go:build integration
+
 package policy_test
 
 import (
 	"context"
 	"fmt"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
