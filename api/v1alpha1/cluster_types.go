@@ -110,10 +110,14 @@ type CompileMetaInstanceVersionInfo struct {
 // +kubebuilder:printcolumn:name="Display Name",type="string",JSONPath=".spec.displayName"
 // +kubebuilder:printcolumn:name="Tenant",type="string",JSONPath=".spec.tenantRef.name"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
+// +kubebuilder:validation:XValidation:rule="self.metadata.name.startsWith('c-')",message="Name must start with `c-`"
 type Cluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
+	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="has(self.tenantRef.name) && self.tenantRef.name.startsWith('t-')",message="tenantRef.name must reference a tenant starting with 't-'"
+	// +kubebuilder:validation:XValidation:rule="self.tenantRef.name == oldSelf.tenantRef.name",message="tenantRef.name must not change once set"
 	Spec   ClusterSpec   `json:"spec,omitempty"`
 	Status ClusterStatus `json:"status,omitempty"`
 }
