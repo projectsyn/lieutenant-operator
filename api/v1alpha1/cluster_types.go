@@ -19,8 +19,6 @@ type ClusterSpec struct {
 	// GitRepoTemplate template for managing the GitRepo object.
 	GitRepoTemplate *GitRepoTemplate `json:"gitRepoTemplate,omitempty"`
 	// TenantRef reference to Tenant object the cluster belongs to.
-	// +kubebuilder:validation:XValidation:rule="self.name.startsWith('t-')",message="Field must reference a tenant starting with 't-'"
-	// +kubebuilder:validation:XValidation:rule="self.name == oldSelf.name",message="Field must not change once set"
 	TenantRef corev1.LocalObjectReference `json:"tenantRef,omitempty"`
 	// TenantGitRepoRevision allows to configure the revision of the tenant configuration to use. It can be any git tree-ish reference. The revision from the tenant will be inherited if left empty.
 	TenantGitRepoRevision string `json:"tenantGitRepoRevision,omitempty"`
@@ -117,6 +115,9 @@ type Cluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
+	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="has(self.tenantRef.name) && self.tenantRef.name.startsWith('t-')",message="tenantRef.name must reference a tenant starting with 't-'"
+	// +kubebuilder:validation:XValidation:rule="self.tenantRef.name == oldSelf.tenantRef.name",message="tenantRef.name must not change once set"
 	Spec   ClusterSpec   `json:"spec,omitempty"`
 	Status ClusterStatus `json:"status,omitempty"`
 }

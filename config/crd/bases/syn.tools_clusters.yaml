@@ -294,15 +294,15 @@ spec:
                     type: string
                 type: object
                 x-kubernetes-map-type: atomic
-                x-kubernetes-validations:
-                - message: Field must reference a tenant starting with 't-'
-                  rule: self.name.startsWith('t-')
-                - message: Field must not change once set
-                  rule: self.name == oldSelf.name
               tokenLifeTime:
                 description: TokenLifetime set the token lifetime
                 type: string
             type: object
+            x-kubernetes-validations:
+            - message: tenantRef.name must reference a tenant starting with 't-'
+              rule: has(self.tenantRef.name) && self.tenantRef.name.startsWith('t-')
+            - message: tenantRef.name must not change once set
+              rule: self.tenantRef.name == oldSelf.tenantRef.name
           status:
             description: ClusterStatus defines the observed state of Cluster
             properties:
@@ -437,6 +437,8 @@ spec:
                 description: Facts are key/value pairs for dynamically fetched facts
                 type: object
             type: object
+        required:
+        - spec
         type: object
         x-kubernetes-validations:
         - message: Name must start with `c-`

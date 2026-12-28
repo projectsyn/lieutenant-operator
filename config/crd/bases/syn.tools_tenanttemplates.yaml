@@ -303,11 +303,6 @@ spec:
                         type: string
                     type: object
                     x-kubernetes-map-type: atomic
-                    x-kubernetes-validations:
-                    - message: Field must reference a tenant starting with 't-'
-                      rule: self.name.startsWith('t-')
-                    - message: Field must not change once set
-                      rule: self.name == oldSelf.name
                   tokenLifeTime:
                     description: TokenLifetime set the token lifetime
                     type: string
