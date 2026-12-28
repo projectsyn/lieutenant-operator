@@ -85,8 +85,15 @@ func TestImmutableFields(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			cluster := tc.old
 			require.NoError(t, kubeClient.Create(ctx, cluster))
-			modified := tc.modify(cluster)
-			err := kubeClient.Update(ctx, modified)
+			modified := tc.modify(cluster.DeepCopy())
+			var err error
+			if !reflect.DeepEqual(cluster.Object["status"], modified.Object["status"]) {
+				t.Log("updating object status")
+				err = kubeClient.Status().Update(ctx, modified)
+			} else {
+				t.Log("updating object")
+				err = kubeClient.Update(ctx, modified)
+			}
 			requireAdmissionResult(t, err, tc.want, message)
 		})
 	}
