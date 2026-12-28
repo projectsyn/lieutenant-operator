@@ -1,0 +1,192 @@
+# Generated from CRD. Do not edit.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: immutable.v1alpha1.clusters.syn.tools
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    matchPolicy: Exact
+    resourceRules:
+    - apiGroups:
+      - syn.tools
+      apiVersions:
+      - v1alpha1
+      operations:
+      - UPDATE
+      resources:
+      - clusters
+      - clusters/status
+  validations:
+  - expression: (has(object.apiVersion)) == (has(oldObject.apiVersion)) && (!(has(object.apiVersion))
+      || object.apiVersion == oldObject.apiVersion)
+    message: apiVersion is immutable
+  - expression: (has(object.kind)) == (has(oldObject.kind)) && (!(has(object.kind))
+      || object.kind == oldObject.kind)
+    message: kind is immutable
+  - expression: (has(object.metadata)) == (has(oldObject.metadata)) && (!(has(object.metadata))
+      || object.metadata == oldObject.metadata)
+    message: metadata is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.creationPolicy))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.creationPolicy))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.creationPolicy))
+      || object.spec.creationPolicy == oldObject.spec.creationPolicy)
+    message: spec.creationPolicy is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.deletionPolicy))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.deletionPolicy))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.deletionPolicy))
+      || object.spec.deletionPolicy == oldObject.spec.deletionPolicy)
+    message: spec.deletionPolicy is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.displayName))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.displayName))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.displayName))
+      || object.spec.displayName == oldObject.spec.displayName)
+    message: spec.displayName is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.enableCompilePipeline))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.enableCompilePipeline))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.enableCompilePipeline))
+      || object.spec.enableCompilePipeline == oldObject.spec.enableCompilePipeline)
+    message: spec.enableCompilePipeline is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.facts))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.facts))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.facts)) ||
+      object.spec.facts == oldObject.spec.facts)
+    message: spec.facts is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitHostKeys))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitHostKeys))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitHostKeys))
+      || object.spec.gitHostKeys == oldObject.spec.gitHostKeys)
+    message: spec.gitHostKeys is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.accessToken))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.accessToken))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.accessToken))
+      || object.spec.gitRepoTemplate.accessToken == oldObject.spec.gitRepoTemplate.accessToken)
+    message: spec.gitRepoTemplate.accessToken is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.apiSecretRef))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.apiSecretRef))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.apiSecretRef))
+      || object.spec.gitRepoTemplate.apiSecretRef == oldObject.spec.gitRepoTemplate.apiSecretRef)
+    message: spec.gitRepoTemplate.apiSecretRef is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.ciVariables))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.ciVariables))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.ciVariables))
+      || object.spec.gitRepoTemplate.ciVariables == oldObject.spec.gitRepoTemplate.ciVariables)
+    message: spec.gitRepoTemplate.ciVariables is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.creationPolicy))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.creationPolicy))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.creationPolicy))
+      || object.spec.gitRepoTemplate.creationPolicy == oldObject.spec.gitRepoTemplate.creationPolicy)
+    message: spec.gitRepoTemplate.creationPolicy is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.deletionPolicy))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.deletionPolicy))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.deletionPolicy))
+      || object.spec.gitRepoTemplate.deletionPolicy == oldObject.spec.gitRepoTemplate.deletionPolicy)
+    message: spec.gitRepoTemplate.deletionPolicy is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.displayName))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.displayName))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.displayName))
+      || object.spec.gitRepoTemplate.displayName == oldObject.spec.gitRepoTemplate.displayName)
+    message: spec.gitRepoTemplate.displayName is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.generatedDeployKeys))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.generatedDeployKeys))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.generatedDeployKeys))
+      || object.spec.gitRepoTemplate.generatedDeployKeys == oldObject.spec.gitRepoTemplate.generatedDeployKeys)
+    message: spec.gitRepoTemplate.generatedDeployKeys is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.path))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.path))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.path))
+      || object.spec.gitRepoTemplate.path == oldObject.spec.gitRepoTemplate.path)
+    message: spec.gitRepoTemplate.path is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.repoName))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.repoName))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.repoName))
+      || object.spec.gitRepoTemplate.repoName == oldObject.spec.gitRepoTemplate.repoName)
+    message: spec.gitRepoTemplate.repoName is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.repoType))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.repoType))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.repoType))
+      || object.spec.gitRepoTemplate.repoType == oldObject.spec.gitRepoTemplate.repoType)
+    message: spec.gitRepoTemplate.repoType is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.templateFiles))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoTemplate)
+      && oldObject.spec.gitRepoTemplate != null && has(oldObject.spec.gitRepoTemplate.templateFiles))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoTemplate)
+      && object.spec.gitRepoTemplate != null && has(object.spec.gitRepoTemplate.templateFiles))
+      || object.spec.gitRepoTemplate.templateFiles == oldObject.spec.gitRepoTemplate.templateFiles)
+    message: spec.gitRepoTemplate.templateFiles is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.gitRepoURL))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.gitRepoURL))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.gitRepoURL))
+      || object.spec.gitRepoURL == oldObject.spec.gitRepoURL)
+    message: spec.gitRepoURL is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.globalGitRepoRevision))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.globalGitRepoRevision))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.globalGitRepoRevision))
+      || object.spec.globalGitRepoRevision == oldObject.spec.globalGitRepoRevision)
+    message: spec.globalGitRepoRevision is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.tenantGitRepoRevision))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.tenantGitRepoRevision))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.tenantGitRepoRevision))
+      || object.spec.tenantGitRepoRevision == oldObject.spec.tenantGitRepoRevision)
+    message: spec.tenantGitRepoRevision is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.tenantRef))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.tenantRef))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.tenantRef))
+      || object.spec.tenantRef == oldObject.spec.tenantRef)
+    message: spec.tenantRef is immutable
+  - expression: (has(object.spec) && object.spec != null && has(object.spec.tokenLifeTime))
+      == (has(oldObject.spec) && oldObject.spec != null && has(oldObject.spec.tokenLifeTime))
+      && (!(has(object.spec) && object.spec != null && has(object.spec.tokenLifeTime))
+      || object.spec.tokenLifeTime == oldObject.spec.tokenLifeTime)
+    message: spec.tokenLifeTime is immutable
+  - expression: (has(object.status) && object.status != null && has(object.status.bootstrapToken))
+      == (has(oldObject.status) && oldObject.status != null && has(oldObject.status.bootstrapToken))
+      && (!(has(object.status) && object.status != null && has(object.status.bootstrapToken))
+      || object.status.bootstrapToken == oldObject.status.bootstrapToken)
+    message: status.bootstrapToken is immutable
+  - expression: (has(object.status) && object.status != null && has(object.status.compileMeta))
+      == (has(oldObject.status) && oldObject.status != null && has(oldObject.status.compileMeta))
+      && (!(has(object.status) && object.status != null && has(object.status.compileMeta))
+      || object.status.compileMeta == oldObject.status.compileMeta)
+    message: status.compileMeta is immutable
+status: {}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: immutable.v1alpha1.clusters.syn.tools
+spec:
+  policyName: immutable.v1alpha1.clusters.syn.tools
+  validationActions:
+  - Deny

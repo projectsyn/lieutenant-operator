@@ -8,6 +8,7 @@ resources:
   - bases/syn.tools_tenanttemplates.yaml
 #+kubebuilder:scaffold:crdkustomizeresource
   - policy/cluster-tenant-label.yaml
+  - policy/cluster-sa-change-validation.yaml
 
 patchesStrategicMerge: []
 
