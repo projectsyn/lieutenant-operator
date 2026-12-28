@@ -113,7 +113,6 @@ type CompileMetaInstanceVersionInfo struct {
 // +kubebuilder:printcolumn:name="Tenant",type="string",JSONPath=".spec.tenantRef.name"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 // +kubebuilder:validation:XValidation:rule="self.metadata.name.startsWith('c-')",message="Name must start with `c-`"
-// +kubebuilder:validation:XValidation:rule="!(has(self.metadata.labels) && 'syn.tools/tenant' in self.metadata.labels) || self.metadata.labels['syn.tools/tenant'] == self.spec.tenantRef.name",message="The 'syn.tools/tenant' label must match the tenantRef.name if it is set"
 type Cluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
