@@ -57,7 +57,7 @@ deploy: generate ## Deploy controller in the configured Kubernetes cluster in ~/
 generate: ## Generate manifests e.g. CRD, RBAC etc.
 	@CRD_ROOT_DIR="$(CRD_ROOT_DIR)" CRD_DOCS_REF_PATH="$(CRD_DOCS_REF_PATH)" go generate -tags=generate generate.go
 	printf "# Generated from CRD. Do not edit.\n" > config/crd/policy/cluster-sa-change-validation.yaml
-	go run ./hack/immutable-policy -name lieutenant-operator-cluster-sa-change-validation -mutable spec.gitRepoTemplate.deployKeys -mutable status.facts -match-condition 'request.userInfo.username.matches("^system:serviceaccount:[^:]+:c-.+$$")' config/crd/bases/syn.tools_clusters.yaml >> config/crd/policy/cluster-sa-change-validation.yaml
+	go run ./hack/immutable-policy -name lieutenant-operator-cluster-sa-change-validation -mutable "metadata.annotations" -mutable "metadata.generation" -mutable "metadata.managedFields" -mutable spec.gitRepoTemplate.deployKeys -mutable status.facts -match-condition 'request.userInfo.username.matches("^system:serviceaccount:[^:]+:c-.+$$")' config/crd/bases/syn.tools_clusters.yaml >> config/crd/policy/cluster-sa-change-validation.yaml
 	@rm -f config/*.yaml
 
 .PHONY: crd

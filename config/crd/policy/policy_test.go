@@ -17,8 +17,85 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
+func TestImmutableFields(t *testing.T) {
+	scheme, cfg := SetupEnvtestEnv(t)
+	cfg.Impersonate.UserName = "system:serviceaccount:default:c-policy-test"
+	cfg.Impersonate.Groups = []string{"system:masters"}
+	kubeClient, err := client.New(cfg, client.Options{Scheme: scheme})
+	require.NoError(t, err)
+	ctx := t.Context()
+
+	installPolicy(t, kubeClient, "cluster-sa-change-validation.yaml")
+	message := `spec.displayName is immutable`
+	probe := newCluster("c-probe", nil)
+	require.NoError(t, kubeClient.Create(ctx, probe))
+	require.NoError(t, unstructured.SetNestedField(probe.Object, "new display name", "spec", "displayName"))
+	waitForDenial(t, func() error { return kubeClient.Update(ctx, probe, client.DryRunAll) }, message)
+
+	deployKey := func(key string) map[string]any { return map[string]any{"key": key} }
+	tests := []struct {
+		name   string
+		old    *unstructured.Unstructured
+		modify func(*unstructured.Unstructured) *unstructured.Unstructured
+		want   bool
+	}{
+		{
+			"unchanged",
+			newCluster("c-unchanged", map[string]any{}),
+			func(c *unstructured.Unstructured) *unstructured.Unstructured { return c },
+			true,
+		},
+		{
+			"update spec.deployKeys",
+			newCluster("c-update-deploykeys", map[string]any{"steward": deployKey("old")}),
+			func(o *unstructured.Unstructured) *unstructured.Unstructured {
+				require.NoError(t, unstructured.SetNestedField(o.Object, map[string]any{"steward": deployKey("new")}, "spec", "gitRepoTemplate", "deployKeys"))
+				return o
+			},
+			true,
+		},
+		{
+			"update status.facts",
+			func() *unstructured.Unstructured {
+				c := newCluster("c-add-status-facts", map[string]any{"other": deployKey("fixed")})
+				require.NoError(t, unstructured.SetNestedField(c.Object, "old", "status", "facts", "somekey"))
+				return c
+			}(),
+			func(u *unstructured.Unstructured) *unstructured.Unstructured {
+				require.NoError(t, unstructured.SetNestedField(u.Object, "new", "status", "facts", "somekey"))
+				return u
+			},
+			true,
+		},
+		{
+			"change spec.displayName",
+			func() *unstructured.Unstructured {
+				c := newCluster("c-change-display-name", map[string]any{})
+				require.NoError(t, unstructured.SetNestedField(c.Object, "old", "spec", "displayName"))
+				return c
+			}(),
+			func(u *unstructured.Unstructured) *unstructured.Unstructured {
+				require.NoError(t, unstructured.SetNestedField(u.Object, "new", "spec", "displayName"))
+				return u
+			},
+			false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cluster := tc.old
+			require.NoError(t, kubeClient.Create(ctx, cluster))
+			modified := tc.modify(cluster)
+			err := kubeClient.Update(ctx, modified)
+			requireAdmissionResult(t, err, tc.want, message)
+		})
+	}
+}
+
 func TestClusterDeployKeyPolicy(t *testing.T) {
 	scheme, cfg := SetupEnvtestEnv(t)
+	cfg.Impersonate.UserName = "system:serviceaccount:default:c-policy-test"
+	cfg.Impersonate.Groups = []string{"system:masters"}
 	kubeClient, err := client.New(cfg, client.Options{Scheme: scheme})
 	require.NoError(t, err)
 	ctx := t.Context()

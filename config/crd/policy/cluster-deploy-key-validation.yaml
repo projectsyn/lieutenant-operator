@@ -15,6 +15,9 @@ spec:
       - UPDATE
       resources:
       - clusters
+  matchConditions:
+  - expression: request.userInfo.username.matches("^system:serviceaccount:[^:]+:c-.+$")
+    name: custom-match-condition
   variables:
   - name: keys
     expression: object.?spec.?gitRepoTemplate.?deployKeys.orValue({})

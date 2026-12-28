@@ -25,8 +25,30 @@ spec:
     message: apiVersion is immutable
   - expression: object.?kind == oldObject.?kind
     message: kind is immutable
-  - expression: object.?metadata == oldObject.?metadata
-    message: metadata is immutable
+  - expression: object.?metadata.?creationTimestamp == oldObject.?metadata.?creationTimestamp
+    message: metadata.creationTimestamp is immutable
+  - expression: object.?metadata.?deletionGracePeriodSeconds == oldObject.?metadata.?deletionGracePeriodSeconds
+    message: metadata.deletionGracePeriodSeconds is immutable
+  - expression: object.?metadata.?deletionTimestamp == oldObject.?metadata.?deletionTimestamp
+    message: metadata.deletionTimestamp is immutable
+  - expression: object.?metadata.?finalizers == oldObject.?metadata.?finalizers
+    message: metadata.finalizers is immutable
+  - expression: object.?metadata.?generateName == oldObject.?metadata.?generateName
+    message: metadata.generateName is immutable
+  - expression: object.?metadata.?labels == oldObject.?metadata.?labels
+    message: metadata.labels is immutable
+  - expression: object.?metadata.?name == oldObject.?metadata.?name
+    message: metadata.name is immutable
+  - expression: object.?metadata[?"namespace"] == oldObject.?metadata[?"namespace"]
+    message: metadata.namespace is immutable
+  - expression: object.?metadata.?ownerReferences == oldObject.?metadata.?ownerReferences
+    message: metadata.ownerReferences is immutable
+  - expression: object.?metadata.?resourceVersion == oldObject.?metadata.?resourceVersion
+    message: metadata.resourceVersion is immutable
+  - expression: object.?metadata.?selfLink == oldObject.?metadata.?selfLink
+    message: metadata.selfLink is immutable
+  - expression: object.?metadata.?uid == oldObject.?metadata.?uid
+    message: metadata.uid is immutable
   - expression: object.?spec.?creationPolicy == oldObject.?spec.?creationPolicy
     message: spec.creationPolicy is immutable
   - expression: object.?spec.?deletionPolicy == oldObject.?spec.?deletionPolicy
