@@ -19,6 +19,8 @@ type ClusterSpec struct {
 	// GitRepoTemplate template for managing the GitRepo object.
 	GitRepoTemplate *GitRepoTemplate `json:"gitRepoTemplate,omitempty"`
 	// TenantRef reference to Tenant object the cluster belongs to.
+	// +kubebuilder:validation:XValidation:rule="self.name.startsWith('t-')",message="Field must reference a tenant starting with 't-'"
+	// +kubebuilder:validation:XValidation:rule="self.name == oldSelf.name",message="Field must not change once set"
 	TenantRef corev1.LocalObjectReference `json:"tenantRef,omitempty"`
 	// TenantGitRepoRevision allows to configure the revision of the tenant configuration to use. It can be any git tree-ish reference. The revision from the tenant will be inherited if left empty.
 	TenantGitRepoRevision string `json:"tenantGitRepoRevision,omitempty"`
@@ -110,6 +112,8 @@ type CompileMetaInstanceVersionInfo struct {
 // +kubebuilder:printcolumn:name="Display Name",type="string",JSONPath=".spec.displayName"
 // +kubebuilder:printcolumn:name="Tenant",type="string",JSONPath=".spec.tenantRef.name"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
+// +kubebuilder:validation:XValidation:rule="self.metadata.name.startsWith('c-')",message="Name must start with `c-`"
+// +kubebuilder:validation:XValidation:rule="!(has(self.metadata.labels) && 'syn.tools/tenant' in self.metadata.labels) || self.metadata.labels['syn.tools/tenant'] == self.spec.tenantRef.name",message="The 'syn.tools/tenant' label must match the tenantRef.name if it is set"
 type Cluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

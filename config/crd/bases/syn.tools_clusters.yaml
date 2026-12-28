@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.21.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: clusters.syn.tools
 spec:
   group: syn.tools
@@ -294,6 +294,11 @@ spec:
                     type: string
                 type: object
                 x-kubernetes-map-type: atomic
+                x-kubernetes-validations:
+                - message: Field must reference a tenant starting with 't-'
+                  rule: self.name.startsWith('t-')
+                - message: Field must not change once set
+                  rule: self.name == oldSelf.name
               tokenLifeTime:
                 description: TokenLifetime set the token lifetime
                 type: string
@@ -433,6 +438,13 @@ spec:
                 type: object
             type: object
         type: object
+        x-kubernetes-validations:
+        - message: Name must start with `c-`
+          rule: self.metadata.name.startsWith('c-')
+        - message: The 'syn.tools/tenant' label must match the tenantRef.name if it
+            is set
+          rule: '!(has(self.metadata.labels) && ''syn.tools/tenant'' in self.metadata.labels)
+            || self.metadata.labels[''syn.tools/tenant''] == self.spec.tenantRef.name'
     served: true
     storage: true
     subresources:
