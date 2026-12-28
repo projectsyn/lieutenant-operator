@@ -19,6 +19,8 @@ Repeat `-mutable` or use comma-separated, dot-delimited JSON field paths.
 All other fields, including metadata and status, are immutable. Explicitly
 allow metadata and status fields needed by controllers and normal Kubernetes
 operations; otherwise updates, including deletion/finalization, may be denied.
+Generated comparisons use CEL optional field selections to preserve field
+presence when checking immutability.
 The policies match updates to the resource and its status subresource, not
 creates. Review the output before applying it.
 

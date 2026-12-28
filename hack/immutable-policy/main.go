@@ -241,10 +241,10 @@ func buildValidations(schema *apiextensionsv1.JSONSchemaProps, tree *pathTree, p
 		return nil
 	}
 	if len(tree.children) == 0 && len(path) != 0 {
-		newPresent, newValue := access("object", path)
-		oldPresent, oldValue := access("oldObject", path)
+		newValue := access("object", path)
+		oldValue := access("oldObject", path)
 		*validations = append(*validations, admissionv1.Validation{
-			Expression: fmt.Sprintf("(%s) == (%s) && (!(%s) || %s == %s)", newPresent, oldPresent, newPresent, newValue, oldValue),
+			Expression: fmt.Sprintf("%s == %s", newValue, oldValue),
 			Message:    fmt.Sprintf("%s is immutable", strings.Join(path, ".")),
 		})
 		return nil
@@ -276,22 +276,16 @@ func buildValidations(schema *apiextensionsv1.JSONSchemaProps, tree *pathTree, p
 	return nil
 }
 
-func access(root string, path []string) (string, string) {
+func access(root string, path []string) string {
 	value := root
-	guards := make([]string, 0, len(path)*2)
-	for i, part := range path {
+	for _, part := range path {
 		escaped, ok := apiservercel.Escape(part)
 		if ok && escaped == part {
-			value += "." + part
-			guards = append(guards, "has("+value+")")
+			value += ".?" + part
 		} else {
 			key := strconv.Quote(part)
-			guards = append(guards, key+" in "+value)
-			value += "[" + key + "]"
-		}
-		if i < len(path)-1 {
-			guards = append(guards, value+" != null")
+			value += "[?" + key + "]"
 		}
 	}
-	return strings.Join(guards, " && "), value
+	return value
 }

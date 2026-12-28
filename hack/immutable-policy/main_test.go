@@ -28,7 +28,7 @@ func testCRD() apiextensionsv1.CustomResourceDefinition {
 					Type: "object", Properties: map[string]apiextensionsv1.JSONSchemaProps{
 						"spec": {Type: "object", Properties: map[string]apiextensionsv1.JSONSchemaProps{
 							"settings": {Type: "object", Properties: map[string]apiextensionsv1.JSONSchemaProps{
-								"mutable": str, "fixed": str,
+								"mutable": str, "fixed": str, "non-standard-name": str,
 							}},
 							"other": str,
 						}},
@@ -53,11 +53,29 @@ func TestPolicyBehavior(t *testing.T) {
 	if objects[1].(admissionv1.ValidatingAdmissionPolicyBinding).Spec.PolicyName != policy.Name {
 		t.Fatal("binding does not reference policy")
 	}
+	const expectedExpression = "object.?spec.?settings.?fixed == oldObject.?spec.?settings.?fixed"
+	const expectedEscapedExpression = `object.?spec.?settings[?"non-standard-name"] == oldObject.?spec.?settings[?"non-standard-name"]`
+	foundExpression := false
+	foundEscapedExpression := false
+	for _, validation := range policy.Spec.Validations {
+		if validation.Expression == expectedExpression {
+			foundExpression = true
+		}
+		if validation.Expression == expectedEscapedExpression {
+			foundEscapedExpression = true
+		}
+	}
+	if !foundExpression {
+		t.Fatalf("missing optional-field equality %q", expectedExpression)
+	}
+	if !foundEscapedExpression {
+		t.Fatalf("missing optional-index equality %q", expectedEscapedExpression)
+	}
 
 	old := map[string]any{
 		"apiVersion": "example.com/v1", "kind": "Widget",
 		"metadata": map[string]any{"name": "a", "namespace": "default", "labels": map[string]any{"a": "b"}, "resourceVersion": "1"},
-		"spec":     map[string]any{"settings": map[string]any{"mutable": "a", "fixed": "b"}, "other": "c"},
+		"spec":     map[string]any{"settings": map[string]any{"mutable": "a", "fixed": "b", "non-standard-name": "d"}, "other": "c"},
 		"status":   map[string]any{"phase": "ready"},
 	}
 	tests := []struct {
@@ -69,6 +87,9 @@ func TestPolicyBehavior(t *testing.T) {
 		{"mutable nested field", func(o map[string]any) { o["spec"].(map[string]any)["settings"].(map[string]any)["mutable"] = "new" }, true},
 		{"mutable metadata", func(o map[string]any) { o["metadata"].(map[string]any)["labels"] = map[string]any{"x": "y"} }, true},
 		{"immutable sibling", func(o map[string]any) { o["spec"].(map[string]any)["settings"].(map[string]any)["fixed"] = "new" }, false},
+		{"non-standard field name", func(o map[string]any) {
+			o["spec"].(map[string]any)["settings"].(map[string]any)["non-standard-name"] = "new"
+		}, false},
 		{"delete immutable sibling", func(o map[string]any) { delete(o["spec"].(map[string]any)["settings"].(map[string]any), "fixed") }, false},
 		{"remove parent", func(o map[string]any) { delete(o["spec"].(map[string]any), "settings") }, false},
 		{"null parent", func(o map[string]any) { o["spec"].(map[string]any)["settings"] = nil }, false},
@@ -76,7 +97,7 @@ func TestPolicyBehavior(t *testing.T) {
 		{"metadata", func(o map[string]any) { o["metadata"].(map[string]any)["name"] = "new" }, false},
 		{"reserved metadata field", func(o map[string]any) { o["metadata"].(map[string]any)["namespace"] = "other" }, false},
 	}
-	env, err := cel.NewEnv(cel.Variable("object", cel.DynType), cel.Variable("oldObject", cel.DynType))
+	env, err := cel.NewEnv(cel.OptionalTypes(), cel.Variable("object", cel.DynType), cel.Variable("oldObject", cel.DynType))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,7 +227,7 @@ func TestAbsentParentsAndVersions(t *testing.T) {
 		t.Fatalf("expected separate policies for both versions: %+v", objects)
 	}
 	policy := objects[0].(admissionv1.ValidatingAdmissionPolicy)
-	env, err := cel.NewEnv(cel.Variable("object", cel.DynType), cel.Variable("oldObject", cel.DynType))
+	env, err := cel.NewEnv(cel.OptionalTypes(), cel.Variable("object", cel.DynType), cel.Variable("oldObject", cel.DynType))
 	if err != nil {
 		t.Fatal(err)
 	}
