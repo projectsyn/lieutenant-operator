@@ -7,6 +7,14 @@ CRD version (Kubernetes 1.30 or newer):
 go run . -mutable spec.displayName,metadata.labels,metadata.resourceVersion config/crd/bases/syn.tools_clusters.yaml > policy.yaml
 ```
 
+Use `-match-condition` to add a CEL match condition to the generated policy.
+For example, `-match-condition "object.metadata.name.startsWith('c-')"` limits
+the policy to objects whose names start with `c-`.
+
+Use `-name` to set the policy and binding name. If the CRD has multiple served
+versions, the version is appended to the name (for example, `my-policy.v1`).
+Without `-name`, the existing `immutable.<version>.<crd-name>` names are used.
+
 Repeat `-mutable` or use comma-separated, dot-delimited JSON field paths.
 All other fields, including metadata and status, are immutable. Explicitly
 allow metadata and status fields needed by controllers and normal Kubernetes

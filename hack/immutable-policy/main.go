@@ -45,12 +45,25 @@ func main() {
 func run(args []string, out io.Writer) error {
 	flags := flag.NewFlagSet("immutable-policy", flag.ContinueOnError)
 	var mutable pathsFlag
+	var matchCondition string
+	var policyName string
 	flags.Var(&mutable, "mutable", "mutable field path (repeat or separate with commas)")
+	flags.StringVar(&matchCondition, "match-condition", "", "CEL match condition expression")
+	flags.StringVar(&policyName, "name", "", "policy name (version suffix added when multiple versions are served)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
+	var nameProvided bool
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "name" {
+			nameProvided = true
+		}
+	})
+	if nameProvided && policyName == "" {
+		return errors.New("policy name must not be empty")
+	}
 	if flags.NArg() != 1 {
-		return errors.New("usage: immutable-policy [-mutable path[,path...]] CRD.yaml")
+		return errors.New("usage: immutable-policy [-mutable path[,path...]] [-match-condition expression] [-name name] CRD.yaml")
 	}
 	f, err := os.Open(flags.Arg(0))
 	if err != nil {
@@ -70,7 +83,7 @@ func run(args []string, out io.Writer) error {
 		}
 		return errors.New("expected exactly one CRD document")
 	}
-	objects, err := generate(crd, mutable)
+	objects, err := generate(crd, mutable, matchCondition, policyName)
 	if err != nil {
 		return err
 	}
@@ -100,7 +113,7 @@ type pathTree struct {
 	children map[string]*pathTree
 }
 
-func generate(crd apiextensionsv1.CustomResourceDefinition, mutable []string) ([]any, error) {
+func generate(crd apiextensionsv1.CustomResourceDefinition, mutable []string, matchCondition, policyName string) ([]any, error) {
 	if crd.APIVersion != "apiextensions.k8s.io/v1" || crd.Kind != "CustomResourceDefinition" ||
 		crd.Name == "" || crd.Spec.Group == "" || crd.Spec.Names.Plural == "" {
 		return nil, errors.New("input must be an apiextensions.k8s.io/v1 CRD with a name, group, and plural")
@@ -120,6 +133,12 @@ func generate(crd apiextensionsv1.CustomResourceDefinition, mutable []string) ([
 		node.mutable = true
 	}
 
+	servedVersions := 0
+	for _, version := range crd.Spec.Versions {
+		if version.Served {
+			servedVersions++
+		}
+	}
 	var result []any
 	for _, version := range crd.Spec.Versions {
 		if !version.Served {
@@ -150,6 +169,12 @@ func generate(crd apiextensionsv1.CustomResourceDefinition, mutable []string) ([
 			validations = append(validations, admissionv1.Validation{Expression: "true"})
 		}
 		name := "immutable." + version.Name + "." + crd.Name
+		if policyName != "" {
+			name = policyName
+			if servedVersions > 1 {
+				name += "." + version.Name
+			}
+		}
 		if errs := validation.IsDNS1123Subdomain(name); len(errs) != 0 {
 			return nil, fmt.Errorf("invalid policy name %q: %s", name, strings.Join(errs, ", "))
 		}
@@ -159,11 +184,18 @@ func generate(crd apiextensionsv1.CustomResourceDefinition, mutable []string) ([
 		}
 		fail := admissionv1.Fail
 		exact := admissionv1.Exact
+		var matchConditions []admissionv1.MatchCondition
+		if matchCondition != "" {
+			matchConditions = []admissionv1.MatchCondition{{
+				Name: "custom-match-condition", Expression: matchCondition,
+			}}
+		}
 		policy := admissionv1.ValidatingAdmissionPolicy{
 			TypeMeta:   metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "ValidatingAdmissionPolicy"},
 			ObjectMeta: metav1.ObjectMeta{Name: name},
 			Spec: admissionv1.ValidatingAdmissionPolicySpec{
-				FailurePolicy: &fail,
+				FailurePolicy:   &fail,
+				MatchConditions: matchConditions,
 				MatchConstraints: &admissionv1.MatchResources{
 					MatchPolicy: &exact,
 					ResourceRules: []admissionv1.NamedRuleWithOperations{{RuleWithOperations: admissionv1.RuleWithOperations{

@@ -41,7 +41,7 @@ func testCRD() apiextensionsv1.CustomResourceDefinition {
 }
 
 func TestPolicyBehavior(t *testing.T) {
-	objects, err := generate(testCRD(), []string{"spec.settings.mutable", "metadata.labels", "metadata.resourceVersion"})
+	objects, err := generate(testCRD(), []string{"spec.settings.mutable", "metadata.labels", "metadata.resourceVersion"}, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,11 +113,92 @@ func TestPolicyBehavior(t *testing.T) {
 	}
 }
 
+func TestMatchCondition(t *testing.T) {
+	const expression = "object.metadata.name.startsWith('c-')"
+	objects, err := generate(testCRD(), nil, expression, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := objects[0].(admissionv1.ValidatingAdmissionPolicy)
+	if len(policy.Spec.MatchConditions) != 1 || policy.Spec.MatchConditions[0].Expression != expression {
+		t.Fatalf("unexpected match conditions: %+v", policy.Spec.MatchConditions)
+	}
+	env, err := cel.NewEnv(cel.Variable("object", cel.DynType))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ast, issues := env.Compile(policy.Spec.MatchConditions[0].Expression)
+	if issues.Err() != nil {
+		t.Fatal(issues.Err())
+	}
+	program, err := env.Program(ast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name string
+		want types.Bool
+	}{
+		{"c-cluster", types.True},
+		{"tenant", types.False},
+	} {
+		value, _, err := program.Eval(map[string]any{"object": map[string]any{
+			"metadata": map[string]any{"name": tc.name},
+		}})
+		if err != nil || value != tc.want {
+			t.Errorf("match condition for %q = %v, %v; want %v", tc.name, value, err, tc.want)
+		}
+	}
+}
+
+func TestPolicyNames(t *testing.T) {
+	multipleVersions := testCRD()
+	multipleVersions.Spec.Versions = append(multipleVersions.Spec.Versions, *multipleVersions.Spec.Versions[0].DeepCopy())
+	multipleVersions.Spec.Versions[1].Name = "v2"
+	tests := []struct {
+		name       string
+		crd        apiextensionsv1.CustomResourceDefinition
+		policyName string
+		want       []string
+		wantError  bool
+	}{
+		{"default", testCRD(), "", []string{"immutable.v1.widgets.example.com"}, false},
+		{"custom", testCRD(), "custom.example.com", []string{"custom.example.com"}, false},
+		{"multiple versions", multipleVersions, "custom.example.com", []string{"custom.example.com.v1", "custom.example.com.v2"}, false},
+		{"invalid name", testCRD(), "Invalid_Name", nil, true},
+		{"suffix exceeds length limit", multipleVersions, strings.Repeat("a", 252), nil, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			objects, err := generate(tc.crd, nil, "", tc.policyName)
+			if tc.wantError {
+				if err == nil {
+					t.Fatal("expected invalid name to fail")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(objects) != 2*len(tc.want) {
+				t.Fatalf("got %d objects, want %d", len(objects), 2*len(tc.want))
+			}
+			for i, want := range tc.want {
+				policy := objects[2*i].(admissionv1.ValidatingAdmissionPolicy)
+				binding := objects[2*i+1].(admissionv1.ValidatingAdmissionPolicyBinding)
+				if policy.Name != want || binding.Name != want || binding.Spec.PolicyName != want {
+					t.Errorf("policy %q, binding %q, reference %q; want %q", policy.Name, binding.Name, binding.Spec.PolicyName, want)
+				}
+			}
+		})
+	}
+}
+
 func TestAbsentParentsAndVersions(t *testing.T) {
 	crd := testCRD()
 	crd.Spec.Versions = append(crd.Spec.Versions, *crd.Spec.Versions[0].DeepCopy())
 	crd.Spec.Versions[1].Name = "v2"
-	objects, err := generate(crd, []string{"spec.settings.mutable"})
+	objects, err := generate(crd, []string{"spec.settings.mutable"}, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,31 +247,37 @@ func TestInvalidPathsAndSchemas(t *testing.T) {
 	for _, paths := range [][]string{
 		{"spec.missing"}, {"spec.settings.mutable.child"}, {"spec", "spec.other"}, {"metadata.labels.key"}, {"spec..other"},
 	} {
-		if _, err := generate(testCRD(), paths); err == nil {
+		if _, err := generate(testCRD(), paths, "", ""); err == nil {
 			t.Errorf("expected error for %v", paths)
 		}
 	}
 	crd := testCRD()
 	crd.Spec.Versions[0].Subresources.Scale = &apiextensionsv1.CustomResourceSubresourceScale{}
-	if _, err := generate(crd, nil); err == nil {
+	if _, err := generate(crd, nil, "", ""); err == nil {
 		t.Error("expected error for scale subresource")
 	}
 	crd = testCRD()
 	crd.Spec.Versions = append(crd.Spec.Versions, *crd.Spec.Versions[0].DeepCopy())
 	crd.Spec.Versions[1].Name = "v2"
 	delete(crd.Spec.Versions[1].Schema.OpenAPIV3Schema.Properties, "spec")
-	if _, err := generate(crd, []string{"spec.other"}); err == nil {
+	if _, err := generate(crd, []string{"spec.other"}, "", ""); err == nil {
 		t.Error("expected missing path in served version to fail")
 	}
 }
 
 func TestRunRepositoryCRD(t *testing.T) {
 	var out bytes.Buffer
-	if err := run([]string{"-mutable", "spec.displayName", "../../config/crd/bases/syn.tools_clusters.yaml"}, &out); err != nil {
+	if err := run([]string{"-name", "custom.example.com", "-mutable", "spec.displayName", "-match-condition", "object.metadata.name.startsWith('c-')", "../../config/crd/bases/syn.tools_clusters.yaml"}, &out); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "kind: ValidatingAdmissionPolicyBinding") {
-		t.Fatal("missing binding")
+	if !strings.Contains(out.String(), "kind: ValidatingAdmissionPolicyBinding") ||
+		!strings.Contains(out.String(), "expression: object.metadata.name.startsWith('c-')") ||
+		!strings.Contains(out.String(), "policyName: custom.example.com") {
+		t.Fatal("missing binding, match condition or custom policy name")
+	}
+	out.Reset()
+	if err := run([]string{"-name", "", "../../config/crd/bases/syn.tools_clusters.yaml"}, &out); err == nil || out.Len() != 0 {
+		t.Fatalf("empty name: error = %v, output = %q", err, out.String())
 	}
 	file := filepath.Join(t.TempDir(), "bad.yaml")
 	if err := os.WriteFile(file, []byte("kind: NotACRD\n"), 0600); err != nil {
