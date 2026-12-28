@@ -11,7 +11,8 @@ spec:
         operations: ["CREATE", "UPDATE"]
         resources: ["clusters"]
   validations:
-    - expression: "!(has(object.metadata.labels) && 'syn.tools/tenant' in object.metadata.labels) || object.metadata.labels['syn.tools/tenant'] == object.spec.tenantRef.name"
+    - expression: >
+        object.metadata.?labels[?'syn.tools/tenant'].orValue(object.spec.tenantRef.name) == object.spec.tenantRef.name
       message: "The 'syn.tools/tenant' label must match the tenantRef.name if it is set"
       reason: Invalid
 ---

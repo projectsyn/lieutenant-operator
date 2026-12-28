@@ -1,0 +1,32 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lieutenant-operator-steward-key-access-validation
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    matchPolicy: Exact
+    resourceRules:
+    - apiGroups:
+      - syn.tools
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - clusters
+  validations:
+  - expression: >
+      object.?spec.?gitRepoTemplate.?deployKeys[?'steward'].?writeAccess.orValue(false) == false
+    message: spec.gitRepoTemplate.deployKeys["steward"].writeAccess must be false or not set
+    reason: Invalid
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lieutenant-operator-steward-key-access-validation
+spec:
+  policyName: lieutenant-operator-steward-key-access-validation
+  validationActions:
+  - Deny

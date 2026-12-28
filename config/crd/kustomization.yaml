@@ -9,6 +9,8 @@ resources:
 #+kubebuilder:scaffold:crdkustomizeresource
   - policy/cluster-tenant-label.yaml
   - policy/cluster-sa-change-validation.yaml
+  - policy/cluster-deploy-key-validation.yaml
+  - policy/cluster-steward-deploy-key-write-access-validation.yaml
 
 patchesStrategicMerge: []
 
