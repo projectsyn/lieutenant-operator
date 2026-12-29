@@ -8,7 +8,7 @@ require (
 	github.com/charmbracelet/keygen v0.5.4
 	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zapr v1.3.0
-	github.com/google/cel-go v0.31.0
+	github.com/google/cel-go v0.32.0
 	github.com/hashicorp/vault/api v1.23.0
 	github.com/kouhin/envflag v0.0.0-20150818174321-0e9a86061649
 	github.com/prometheus/client_golang v1.24.1
