@@ -1,0 +1,109 @@
+# Generated from CRD. Do not edit.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lieutenant-operator-cluster-sa-change-validation
+spec:
+  failurePolicy: Fail
+  matchConditions:
+  - expression: request.userInfo.username.matches("^system:serviceaccount:[^:]+:c-.+$")
+    name: custom-match-condition
+  matchConstraints:
+    matchPolicy: Exact
+    resourceRules:
+    - apiGroups:
+      - syn.tools
+      apiVersions:
+      - v1alpha1
+      operations:
+      - UPDATE
+      resources:
+      - clusters
+      - clusters/status
+  validations:
+  - expression: object.?apiVersion == oldObject.?apiVersion
+    message: apiVersion is immutable
+  - expression: object.?kind == oldObject.?kind
+    message: kind is immutable
+  - expression: object.?metadata.?creationTimestamp == oldObject.?metadata.?creationTimestamp
+    message: metadata.creationTimestamp is immutable
+  - expression: object.?metadata.?deletionGracePeriodSeconds == oldObject.?metadata.?deletionGracePeriodSeconds
+    message: metadata.deletionGracePeriodSeconds is immutable
+  - expression: object.?metadata.?deletionTimestamp == oldObject.?metadata.?deletionTimestamp
+    message: metadata.deletionTimestamp is immutable
+  - expression: object.?metadata.?finalizers == oldObject.?metadata.?finalizers
+    message: metadata.finalizers is immutable
+  - expression: object.?metadata.?generateName == oldObject.?metadata.?generateName
+    message: metadata.generateName is immutable
+  - expression: object.?metadata.?labels == oldObject.?metadata.?labels
+    message: metadata.labels is immutable
+  - expression: object.?metadata.?name == oldObject.?metadata.?name
+    message: metadata.name is immutable
+  - expression: object.?metadata[?"namespace"] == oldObject.?metadata[?"namespace"]
+    message: metadata.namespace is immutable
+  - expression: object.?metadata.?ownerReferences == oldObject.?metadata.?ownerReferences
+    message: metadata.ownerReferences is immutable
+  - expression: object.?metadata.?resourceVersion == oldObject.?metadata.?resourceVersion
+    message: metadata.resourceVersion is immutable
+  - expression: object.?metadata.?selfLink == oldObject.?metadata.?selfLink
+    message: metadata.selfLink is immutable
+  - expression: object.?metadata.?uid == oldObject.?metadata.?uid
+    message: metadata.uid is immutable
+  - expression: object.?spec.?creationPolicy == oldObject.?spec.?creationPolicy
+    message: spec.creationPolicy is immutable
+  - expression: object.?spec.?deletionPolicy == oldObject.?spec.?deletionPolicy
+    message: spec.deletionPolicy is immutable
+  - expression: object.?spec.?displayName == oldObject.?spec.?displayName
+    message: spec.displayName is immutable
+  - expression: object.?spec.?enableCompilePipeline == oldObject.?spec.?enableCompilePipeline
+    message: spec.enableCompilePipeline is immutable
+  - expression: object.?spec.?facts == oldObject.?spec.?facts
+    message: spec.facts is immutable
+  - expression: object.?spec.?gitHostKeys == oldObject.?spec.?gitHostKeys
+    message: spec.gitHostKeys is immutable
+  - expression: object.?spec.?gitRepoTemplate.?accessToken == oldObject.?spec.?gitRepoTemplate.?accessToken
+    message: spec.gitRepoTemplate.accessToken is immutable
+  - expression: object.?spec.?gitRepoTemplate.?apiSecretRef == oldObject.?spec.?gitRepoTemplate.?apiSecretRef
+    message: spec.gitRepoTemplate.apiSecretRef is immutable
+  - expression: object.?spec.?gitRepoTemplate.?ciVariables == oldObject.?spec.?gitRepoTemplate.?ciVariables
+    message: spec.gitRepoTemplate.ciVariables is immutable
+  - expression: object.?spec.?gitRepoTemplate.?creationPolicy == oldObject.?spec.?gitRepoTemplate.?creationPolicy
+    message: spec.gitRepoTemplate.creationPolicy is immutable
+  - expression: object.?spec.?gitRepoTemplate.?deletionPolicy == oldObject.?spec.?gitRepoTemplate.?deletionPolicy
+    message: spec.gitRepoTemplate.deletionPolicy is immutable
+  - expression: object.?spec.?gitRepoTemplate.?displayName == oldObject.?spec.?gitRepoTemplate.?displayName
+    message: spec.gitRepoTemplate.displayName is immutable
+  - expression: object.?spec.?gitRepoTemplate.?generatedDeployKeys == oldObject.?spec.?gitRepoTemplate.?generatedDeployKeys
+    message: spec.gitRepoTemplate.generatedDeployKeys is immutable
+  - expression: object.?spec.?gitRepoTemplate.?path == oldObject.?spec.?gitRepoTemplate.?path
+    message: spec.gitRepoTemplate.path is immutable
+  - expression: object.?spec.?gitRepoTemplate.?repoName == oldObject.?spec.?gitRepoTemplate.?repoName
+    message: spec.gitRepoTemplate.repoName is immutable
+  - expression: object.?spec.?gitRepoTemplate.?repoType == oldObject.?spec.?gitRepoTemplate.?repoType
+    message: spec.gitRepoTemplate.repoType is immutable
+  - expression: object.?spec.?gitRepoTemplate.?templateFiles == oldObject.?spec.?gitRepoTemplate.?templateFiles
+    message: spec.gitRepoTemplate.templateFiles is immutable
+  - expression: object.?spec.?gitRepoURL == oldObject.?spec.?gitRepoURL
+    message: spec.gitRepoURL is immutable
+  - expression: object.?spec.?globalGitRepoRevision == oldObject.?spec.?globalGitRepoRevision
+    message: spec.globalGitRepoRevision is immutable
+  - expression: object.?spec.?tenantGitRepoRevision == oldObject.?spec.?tenantGitRepoRevision
+    message: spec.tenantGitRepoRevision is immutable
+  - expression: object.?spec.?tenantRef == oldObject.?spec.?tenantRef
+    message: spec.tenantRef is immutable
+  - expression: object.?spec.?tokenLifeTime == oldObject.?spec.?tokenLifeTime
+    message: spec.tokenLifeTime is immutable
+  - expression: object.?status.?bootstrapToken == oldObject.?status.?bootstrapToken
+    message: status.bootstrapToken is immutable
+  - expression: object.?status.?compileMeta == oldObject.?status.?compileMeta
+    message: status.compileMeta is immutable
+status: {}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lieutenant-operator-cluster-sa-change-validation
+spec:
+  policyName: lieutenant-operator-cluster-sa-change-validation
+  validationActions:
+  - Deny
